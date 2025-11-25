@@ -1,0 +1,263 @@
+-- trans.late GUI + Comic Sans + Cool Look
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "trans.late"
+gui.ResetOnSpawn = false
+
+-- MAIN FRAME
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 600, 0, 520)
+frame.Position = UDim2.new(0.2,0,0.1,0)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,30)
+frame.Active = true
+frame.Draggable = true
+frame.ClipsDescendants = true
+local frameCorner = Instance.new("UICorner", frame)
+frameCorner.CornerRadius = UDim.new(0,30)
+
+-- BACKGROUND GRADIENT
+local bgGradient = Instance.new("UIGradient", frame)
+bgGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 40, 60)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 25, 40))
+}
+
+-- SHADOW
+local shadow = Instance.new("ImageLabel", frame)
+shadow.Size = UDim2.new(1,40,1,40)
+shadow.Position = UDim2.new(0,-20,0,-20)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://1316045217" -- soft shadow PNG
+shadow.ZIndex = 0
+
+-- MINIMIZE / RESTORE
+local minimize = Instance.new("TextButton", frame)
+minimize.Size = UDim2.new(0,35,0,35)
+minimize.Position = UDim2.new(1,-45,0,10)
+minimize.Text = "-"
+minimize.TextScaled = true
+minimize.Font = Enum.Font.SourceSansBold
+minimize.BackgroundColor3 = Color3.fromRGB(50,50,50)
+Instance.new("UICorner", minimize).CornerRadius = UDim.new(0,15)
+
+local restore = Instance.new("TextButton", gui)
+restore.Size = UDim2.new(0,45,0,45)
+restore.Position = UDim2.new(1,-60,0.45,0)
+restore.Text = "+"
+restore.TextScaled = true
+restore.Font = Enum.Font.SourceSansBold
+restore.Visible = false
+restore.BackgroundColor3 = Color3.fromRGB(70,130,255)
+Instance.new("UICorner", restore).CornerRadius = UDim.new(0,15)
+
+-- LANGUAGE DROPDOWN
+local langDrop = Instance.new("TextButton", frame)
+langDrop.Size = UDim2.new(0.7,0,0,40)
+langDrop.Position = UDim2.new(0.15,0,0.05,0)
+langDrop.Text = "Select Language"
+langDrop.TextScaled = true
+langDrop.Font = Enum.Font.SourceSans
+langDrop.BackgroundColor3 = Color3.fromRGB(45,45,60)
+Instance.new("UICorner", langDrop).CornerRadius = UDim.new(0,20)
+
+-- SEARCH BOX
+local searchBox = Instance.new("TextBox", frame)
+searchBox.Size = UDim2.new(0.7,0,0,35)
+searchBox.Position = UDim2.new(0.15,0,0.13,0)
+searchBox.PlaceholderText = "Type to search..."
+searchBox.TextScaled = true
+searchBox.Font = Enum.Font.SourceSans
+searchBox.BackgroundColor3 = Color3.fromRGB(50,50,65)
+Instance.new("UICorner", searchBox).CornerRadius = UDim.new(0,15)
+
+-- SCROLLABLE LANGUAGE LIST
+local scrollFrame = Instance.new("ScrollingFrame", frame)
+scrollFrame.Size = UDim2.new(0.7,0,0,200)
+scrollFrame.Position = UDim2.new(0.15,0,0.18,0)
+scrollFrame.CanvasSize = UDim2.new(0,0,0,0)
+scrollFrame.ScrollBarThickness = 12
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.Visible = false
+
+local uiList = Instance.new("UIListLayout", scrollFrame)
+uiList.SortOrder = Enum.SortOrder.LayoutOrder
+uiList.Padding = UDim.new(0,5)
+
+-- Languages + Morse code
+local langList = {
+    ["Arabic"]="ar", ["Azerbaijani"]="az", ["Belarusian"]="be", ["Bulgarian"]="bg",
+    ["Bengali"]="bn", ["Catalan"]="ca", ["Czech"]="cs", ["Welsh"]="cy", ["Danish"]="da",
+    ["German"]="de", ["Greek"]="el", ["English"]="en", ["Esperanto"]="eo", ["Spanish"]="es",
+    ["Estonian"]="et", ["Basque"]="eu", ["Persian"]="fa", ["Finnish"]="fi", ["French"]="fr",
+    ["Irish"]="ga", ["Galician"]="gl", ["Gujarati"]="gu", ["Hebrew"]="he", ["Hindi"]="hi",
+    ["Croatian"]="hr", ["Haitian"]="ht", ["Hungarian"]="hu", ["Armenian"]="hy", ["Indonesian"]="id",
+    ["Icelandic"]="is", ["Italian"]="it", ["Japanese"]="ja", ["Georgian"]="ka", ["Kazakh"]="kk",
+    ["Kannada"]="kn", ["Korean"]="ko", ["Kyrgyz"]="ky", ["Lithuanian"]="lt", ["Latvian"]="lv",
+    ["Macedonian"]="mk", ["Malayalam"]="ml", ["Mongolian"]="mn", ["Marathi"]="mr", ["Malay"]="ms",
+    ["Maltese"]="mt", ["Nepali"]="ne", ["Dutch"]="nl", ["Norwegian"]="no", ["Punjabi"]="pa",
+    ["Polish"]="pl", ["Pashto"]="ps", ["Portuguese"]="pt", ["Romanian"]="ro", ["Russian"]="ru",
+    ["Sindhi"]="sd", ["Sinhala"]="si", ["Slovak"]="sk", ["Slovenian"]="sl", ["Albanian"]="sq",
+    ["Serbian"]="sr", ["Swedish"]="sv", ["Swahili"]="sw", ["Tamil"]="ta", ["Telugu"]="te",
+    ["Thai"]="th", ["Tagalog"]="tl", ["Turkish"]="tr", ["Ukrainian"]="uk", ["Urdu"]="ur",
+    ["Uzbek"]="uz", ["Vietnamese"]="vi", ["Chinese"]="zh", ["Morse code"]="morse"
+}
+
+local buttons = {}
+for lang,_ in pairs(langList) do
+    local b = Instance.new("TextButton", scrollFrame)
+    b.Size = UDim2.new(1,0,0,30)
+    b.Text = lang
+    b.TextScaled = true
+    b.Font = Enum.Font.SourceSans
+    b.BackgroundColor3 = Color3.fromRGB(55,55,75)
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0,15)
+    b.MouseEnter:Connect(function() b.BackgroundColor3 = Color3.fromRGB(80,80,120) end)
+    b.MouseLeave:Connect(function() b.BackgroundColor3 = Color3.fromRGB(55,55,75) end)
+    b.MouseButton1Click:Connect(function()
+        langDrop.Text = lang
+        scrollFrame.Visible = false
+    end)
+    table.insert(buttons,b)
+end
+
+uiList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    scrollFrame.CanvasSize = UDim2.new(0,0,0,uiList.AbsoluteContentSize.Y)
+end)
+
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local query = searchBox.Text:lower()
+    for _,b in pairs(buttons) do
+        b.Visible = b.Text:lower():find(query) and true or false
+    end
+end)
+
+-- INPUT BOX
+local input = Instance.new("TextBox", frame)
+input.Size = UDim2.new(0.8,0,0,45)
+input.Position = UDim2.new(0.1,0,0.55,0)
+input.PlaceholderText = "Enter text..."
+input.TextScaled = true
+input.Font = Enum.Font.SourceSans
+input.BackgroundColor3 = Color3.fromRGB(50,50,70)
+Instance.new("UICorner", input).CornerRadius = UDim.new(0,18)
+
+-- CONVERT BUTTON
+local convertBtn = Instance.new("TextButton", frame)
+convertBtn.Size = UDim2.new(0.6,0,0,45)
+convertBtn.Position = UDim2.new(0.2,0,0.7,0)
+convertBtn.Text = "Convert"
+convertBtn.TextScaled = true
+convertBtn.Font = Enum.Font.SourceSansBold
+convertBtn.BackgroundColor3 = Color3.fromRGB(0,150,255)
+Instance.new("UICorner", convertBtn).CornerRadius = UDim.new(0,20)
+
+-- OUTPUT LABEL (Comic Sans)
+local output = Instance.new("TextLabel", frame)
+output.Size = UDim2.new(0.8,0,0,60)
+output.Position = UDim2.new(0.1,0,0.78,0)
+output.BackgroundColor3 = Color3.fromRGB(35,35,55)
+output.TextScaled = true
+output.Font = Enum.Font.Cartoon -- Comic Sans style
+output.TextColor3 = Color3.fromRGB(255,255,255)
+output.Text = ""
+Instance.new("UICorner", output).CornerRadius = UDim.new(0,18)
+
+-- COPY BUTTON
+local copyBtn = Instance.new("TextButton", frame)
+copyBtn.Size = UDim2.new(0.3,0,0,35)
+copyBtn.Position = UDim2.new(0.35,0,0.9,0)
+copyBtn.Text = "Copy"
+copyBtn.TextScaled = true
+copyBtn.Font = Enum.Font.SourceSansBold
+copyBtn.BackgroundColor3 = Color3.fromRGB(80,80,120)
+Instance.new("UICorner", copyBtn).CornerRadius = UDim.new(0,15)
+copyBtn.MouseEnter:Connect(function() copyBtn.BackgroundColor3 = Color3.fromRGB(120,120,180) end)
+copyBtn.MouseLeave:Connect(function() copyBtn.BackgroundColor3 = Color3.fromRGB(80,80,120) end)
+
+-- DROPDOWN TOGGLE
+langDrop.MouseButton1Click:Connect(function()
+    scrollFrame.Visible = not scrollFrame.Visible
+end)
+
+-- MINIMIZE / RESTORE
+minimize.MouseButton1Click:Connect(function()
+    frame:TweenSize(UDim2.new(0,0,0,0),"Out","Quad",0.3,true)
+    task.wait(0.3)
+    frame.Visible=false
+    restore.Visible=true
+end)
+restore.MouseButton1Click:Connect(function()
+    restore.Visible=false
+    frame.Visible=true
+    frame:TweenSize(UDim2.new(0,600,0,520),"Out","Quad",0.3,true)
+end)
+
+-- TRANSLATION FUNCTION (with Morse code)
+local function translate(text, target)
+    if target == "morse" then
+        local morse = {A=".−",B="−...",C="−.-.",D="−..",E=".",F="..−.",G="−−.",H="....",I="..",J=".−−−",
+        K="−.-",L=".-..",M="−−",N="−.",O="−−−",P=".−−.",Q="−−.-",R=".-.",S="...",T="−",U="..−",V="...−",
+        W=".−−",X="−..−",Y="-.--",Z="--..",[" "]=" "}
+        local t=""
+        for c in text:upper():gmatch(".") do
+            t=t..(morse[c] or c).." "
+        end
+        return t
+    else
+        local detected = "en"
+        pcall(function()
+            local resp = HttpService:PostAsync(
+                "https://libretranslate.de/detect",
+                HttpService:JSONEncode({q=text}),
+                Enum.HttpContentType.ApplicationJson,
+                false,
+                {["accept"]="application/json"}
+            )
+            local data = HttpService:JSONDecode(resp)
+            if data[1] and data[1].language then
+                detected = data[1].language
+            end
+        end)
+        local success, result = pcall(function()
+            return HttpService:PostAsync(
+                "https://libretranslate.de/translate",
+                HttpService:JSONEncode({q=text, source=detected, target=target, format="text"}),
+                Enum.HttpContentType.ApplicationJson,
+                false,
+                {["accept"]="application/json"}
+            )
+        end)
+        if success then
+            local data = HttpService:JSONDecode(result)
+            return data.translatedText or "[Translation Error]"
+        else
+            return "[Translation Error]"
+        end
+    end
+end
+
+-- CONVERT BUTTON
+convertBtn.MouseButton1Click:Connect(function()
+    local lang = langDrop.Text
+    if lang == "Select Language" then
+        output.Text = "Select a language first!"
+        return
+    end
+    local target = langList[lang]
+    task.spawn(function()
+        output.Text = "Translating..."
+        local result = translate(input.Text, target)
+        output.Text = result
+    end)
+end)
+
+-- COPY BUTTON
+copyBtn.MouseButton1Click:Connect(function()
+    setclipboard(output.Text)
+    copyBtn.Text = "Copied!"
+    task.wait(1)
+    copyBtn.Text = "Copy"
+end)
